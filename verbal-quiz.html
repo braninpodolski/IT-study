@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet Technology - Verbal Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: clamp(20px, 5vw, 40px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            color: #2d3748;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .answer {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 8px;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .answer.show {
+            display: block;
+        }
+
+        .answer-label {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+        }
+
+        .answer-text {
+            color: #4a5568;
+            line-height: 1.8;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: clamp(12px, 3vw, 15px) clamp(15px, 4vw, 30px);
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (max-width: 600px) {
+            button {
+                padding: 14px 20px;
+            }
+        }
+
+        .btn-show {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-show:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-prev {
+            background: #cbd5e0;
+            color: #2d3748;
+        }
+
+        .btn-prev:hover {
+            background: #a0aec0;
+            transform: translateY(-2px);
+        }
+
+        .progress {
+            background: white;
+            padding: clamp(10px, 3vw, 15px);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            background: #e6fffa;
+            color: #234e52;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                gap: 10px;
+            }
+
+            .btn-prev,
+            .btn-next {
+                flex: 0 0 30%;
+            }
+
+            .btn-show {
+                flex: 1 1 100%;
+                order: -1;
+            }
+        }
+
+        .difficulty.easy {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .difficulty.medium {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .difficulty.hard {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Verbal Quiz Mode</h1>
+            <p>Internet Technology - Drive Time Edition</p>
+        </div>
+
+        <div class="progress">
+            <span id="progress-text">Question 1 of 50</span>
+        </div>
+
+        <div class="card">
+            <div id="question-container">
+                <!-- Questions will be inserted here -->
+            </div>
+
+            <div class="controls">
+                <button class="btn-prev" onclick="previousQuestion()">← Previous</button>
+                <button class="btn-show" onclick="toggleAnswer()">Show Answer</button>
+                <button class="btn-next" onclick="nextQuestion()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                topic: "IP Addressing",
+                difficulty: "easy",
+                question: "What is an IP address and why do we need them?",
+                answer: "An IP address is a unique numerical identifier assigned to every device on a network. We need them to identify and locate devices on the Internet, similar to how street addresses identify buildings. Without IP addresses, routers wouldn't know where to send data."
+            },
+            {
+                topic: "IP Addressing",
+                difficulty: "medium",
+                question: "Explain what CIDR notation means. For example, what does /24 mean in 192.168.1.0/24?",
+                answer: "CIDR (Classless Inter-Domain Routing) notation specifies how many bits are used for the network portion of an IP address. /24 means the first 24 bits are the network portion, leaving 8 bits (32-24=8) for hosts. This gives 2^8 = 256 possible addresses in that network."
+            },
+            {
+                topic: "Subnetting",
+                difficulty: "hard",
+                question: "If you have a /20 network and need 8 subnets, how many host bits do you borrow, and how many usable hosts per subnet do you get?",
+                answer: "To get 8 subnets, you need 3 bits (2^3 = 8). A /20 has 12 host bits (32-20=12). After borrowing 3 bits for subnets, you have 9 host bits left. This gives 2^9 - 2 = 510 usable hosts per subnet (subtract 2 for network and broadcast addresses)."
+            },
+            {
+                topic: "IP Addressing",
+                difficulty: "easy",
+                question: "Why do we subtract 2 when calculating usable hosts in a subnet?",
+                answer: "Every subnet has two reserved addresses: the network address (all host bits are 0) which identifies the subnet itself, and the broadcast address (all host bits are 1) which sends to all devices in the subnet. These cannot be assigned to actual devices."
+            },
+            {
+                topic: "IPv6",
+                difficulty: "medium",
+                question: "Why was IPv6 created? What problem does it solve?",
+                answer: "IPv6 was created to solve IPv4 address exhaustion. IPv4 uses 32-bit addresses giving only 4.3 billion addresses, which isn't enough for all devices today. IPv6 uses 128-bit addresses, providing 2^128 addresses—essentially unlimited."
+            },
+            {
+                topic: "Routing",
+                difficulty: "medium",
+                question: "Explain the longest prefix match algorithm. Why do routers use it?",
+                answer: "When multiple routing table entries match a destination IP, the router chooses the entry with the longest prefix (most specific route). For example, 10.1.1.5 matches both 10.0.0.0/8 and 10.1.0.0/16, but /16 is more specific so that route wins. This allows hierarchical routing and more specific routes to override general ones."
+            },
+            {
+                topic: "UDP",
+                difficulty: "easy",
+                question: "What does UDP stand for and what are its main characteristics?",
+                answer: "UDP is User Datagram Protocol. It's a 'no frills' transport protocol that provides: no reliability (packets can be lost), no ordering, no connection setup, and no congestion control. It only adds port numbers for multiplexing and an optional checksum."
+            },
+            {
+                topic: "UDP",
+                difficulty: "medium",
+                question: "Why would you ever use UDP instead of TCP if UDP doesn't guarantee delivery?",
+                answer: "UDP is used when speed matters more than reliability: (1) Live video/audio streaming - a few lost frames are okay, waiting for retransmission causes stuttering, (2) Online gaming - position updates need to be fast, (3) DNS - simple request/response, just retry if no answer, (4) No connection overhead - saves time for quick transactions."
+            },
+            {
+                topic: "TCP",
+                difficulty: "medium",
+                question: "Explain the TCP 3-way handshake. What are the three steps?",
+                answer: "Step 1: Client sends SYN with initial sequence number X. Step 2: Server responds with SYN-ACK containing its sequence number Y and acknowledging X+1. Step 3: Client sends ACK acknowledging Y+1. This establishes the connection and synchronizes sequence numbers on both sides."
+            },
+            {
+                topic: "TCP",
+                difficulty: "easy",
+                question: "Why does TCP need a 3-way handshake? Why not just 2 messages?",
+                answer: "Three steps ensure both sides can send AND receive. It confirms: (1) Client can send to server, (2) Server can send to client, (3) Both sides agree on starting sequence numbers. With only 2 messages, you can't confirm the client received the server's sequence number."
+            },
+            {
+                topic: "TCP",
+                difficulty: "hard",
+                question: "What's the difference between flow control and congestion control in TCP?",
+                answer: "Flow control prevents overwhelming the receiver - the receiver tells the sender how much buffer space it has (rwnd). Congestion control prevents overwhelming the network - the sender estimates network capacity (cwnd) based on packet loss. The sender uses min(rwnd, cwnd) as the actual window size."
+            },
+            {
+                topic: "TCP Congestion",
+                difficulty: "hard",
+                question: "Explain TCP Slow Start. Why is it called 'slow' if it grows exponentially?",
+                answer: "Slow Start doubles the congestion window every RTT (exponential growth: 1→2→4→8→16). It's called 'slow' because it starts from a small value rather than immediately sending at maximum rate. It continues until reaching the slow start threshold or detecting packet loss."
+            },
+            {
+                topic: "TCP Congestion",
+                difficulty: "medium",
+                question: "What happens to TCP's congestion window when a packet is lost?",
+                answer: "When packet loss occurs (indicating congestion), TCP sets the slow start threshold to cwnd/2 (half the current window), resets cwnd to its initial small value (typically 1), and restarts slow start. This backs off from the congestion point."
+            },
+            {
+                topic: "Reliability",
+                difficulty: "medium",
+                question: "What's the difference between Go-Back-N and Selective Repeat?",
+                answer: "Go-Back-N: When a packet is lost, retransmit that packet AND all subsequent packets. Simple receiver (no buffering) but wasteful. Selective Repeat: Only retransmit the specific lost packet. More efficient but requires a smarter receiver that can buffer and reorder out-of-sequence packets."
+            },
+            {
+                topic: "QUIC",
+                difficulty: "medium",
+                question: "What is QUIC and why was it created?",
+                answer: "QUIC (Quick UDP Internet Connections) is a modern transport protocol built on UDP. Created to solve TCP's problems: head-of-line blocking, slow connection setup (TCP+TLS takes 2-3 RTTs), and inability to migrate connections when IP changes. It's used by HTTP/3."
+            },
+            {
+                topic: "QUIC",
+                difficulty: "hard",
+                question: "Explain how QUIC solves head-of-line blocking. How do streams work technically?",
+                answer: "QUIC adds Stream IDs to packet headers. Each stream (like a file) gets a unique ID. All packets travel on the same wire but are tagged with their Stream ID. The receiver sorts and reassembles each stream independently. If Stream 2 loses a packet, only Stream 2 waits for retransmission—Streams 1 and 3 continue normally. TCP can't do this because it only has byte sequence numbers, not stream IDs."
+            },
+            {
+                topic: "QUIC",
+                difficulty: "medium",
+                question: "How fast is QUIC connection establishment compared to TCP+TLS?",
+                answer: "TCP+TLS 1.2 takes 3 RTTs (TCP handshake + TLS handshake). TCP+TLS 1.3 takes 2 RTTs. QUIC takes 1 RTT for first connection by combining transport and crypto handshakes. For repeat connections, QUIC can do 0-RTT by reusing cached credentials—data can be sent immediately!"
+            },
+            {
+                topic: "DHCP",
+                difficulty: "easy",
+                question: "What problem does DHCP solve?",
+                answer: "DHCP solves the bootstrap problem: you need an IP address to communicate on the network, but you need to communicate on the network to get an IP address! DHCP automatically assigns IP addresses and configuration (subnet mask, gateway, DNS) to devices joining a network."
+            },
+            {
+                topic: "DHCP",
+                difficulty: "medium",
+                question: "Explain the DHCP DORA process. What are the four messages?",
+                answer: "DISCOVER: Client broadcasts 'Anyone got an IP?'. OFFER: Server broadcasts 'Here's an IP for you'. REQUEST: Client broadcasts 'I want that IP' (tells other servers too). ACK: Server confirms 'OK it's yours' with full configuration. All are broadcast initially because client has no IP yet."
+            },
+            {
+                topic: "DHCP",
+                difficulty: "medium",
+                question: "What's the difference between DHCP NACK and DHCP DECLINE?",
+                answer: "NACK: Server refuses the client's request (server says no - maybe IP already in use). DECLINE: Client refuses the server's offer (client says no - maybe client detected IP conflict via ARP)."
+            },
+            {
+                topic: "NAT",
+                difficulty: "easy",
+                question: "What is NAT and why do we need it?",
+                answer: "NAT (Network Address Translation) allows multiple devices to share a single public IP address. Created because IPv4 has only 4.3 billion addresses, which isn't enough. NAT translates private IP addresses (like 192.168.x.x) to a public IP for Internet communication."
+            },
+            {
+                topic: "NAT",
+                difficulty: "medium",
+                question: "What are the private IP address ranges that cannot be routed on the Internet?",
+                answer: "Three ranges: 10.0.0.0/8 (16.7 million addresses), 172.16.0.0/12 (1 million addresses), and 192.168.0.0/16 (65,536 addresses). These are reserved for private networks only—Internet routers will drop packets with these source addresses."
+            },
+            {
+                topic: "NAT",
+                difficulty: "hard",
+                question: "How does NAT keep track of multiple devices using the same public IP? Explain with port numbers.",
+                answer: "NAT uses port numbers! It maintains a translation table mapping (private IP:port) to (public IP:port). Example: Device 192.168.1.5:1245 is mapped to 203.0.113.1:5000. When reply comes to 203.0.113.1:5000, NAT looks it up and forwards to 192.168.1.5:1245. Each internal connection gets a unique public port number."
+            },
+            {
+                topic: "Distance Vector",
+                difficulty: "medium",
+                question: "What is Distance Vector routing? How does it work?",
+                answer: "Distance Vector (Bellman-Ford) is decentralized routing where each router maintains a distance table and periodically shares it with direct neighbors. It's called 'routing by rumor' because routers trust what neighbors tell them. Example protocol: RIP."
+            },
+            {
+                topic: "Distance Vector",
+                difficulty: "hard",
+                question: "Explain the count-to-infinity problem in Distance Vector routing.",
+                answer: "When a link fails, bad news travels slowly. If A→B costs 1 and B→C costs 1, then A knows C is distance 2. If B-C link breaks, B might learn from A that C is distance 2, so B updates to distance 3 (via A). A then updates to 4, B to 5, etc. They 'count to infinity' before realizing C is unreachable. Poison reverse helps fix this."
+            },
+            {
+                topic: "Link State",
+                difficulty: "medium",
+                question: "How is Link State routing different from Distance Vector?",
+                answer: "Link State: Every router floods information about its direct neighbors to ALL routers (not just neighbors). Each router builds a complete network map and independently runs Dijkstra's algorithm. Distance Vector: Routers only share with neighbors and trust their reports. Link State has faster convergence and no count-to-infinity problem."
+            },
+            {
+                topic: "Link State",
+                difficulty: "hard",
+                question: "Explain Dijkstra's algorithm at a high level. What are the main steps?",
+                answer: "Dijkstra finds shortest paths from source to all nodes: (1) Set source distance to 0, all others to infinity. (2) Pick unvisited node with smallest distance. (3) Mark it visited. (4) For each unvisited neighbor, calculate distance through current node. (5) Update if shorter than known distance. (6) Repeat until all visited. It's a greedy algorithm that always picks the closest unvisited node."
+            },
+            {
+                topic: "BGP",
+                difficulty: "easy",
+                question: "What is an Autonomous System (AS)?",
+                answer: "An Autonomous System is a collection of networks and routers under a single administrative domain. Each AS has a unique AS Number (ASN). Examples: AT&T (AS7018), Google (AS15169), MIT (AS3). ASes are the building blocks of the Internet."
+            },
+            {
+                topic: "BGP",
+                difficulty: "medium",
+                question: "What is BGP and why is it different from OSPF or RIP?",
+                answer: "BGP (Border Gateway Protocol) is the ONLY routing protocol used between Autonomous Systems (inter-domain routing). Unlike OSPF/RIP which route within an organization, BGP routes between organizations. BGP is policy-based—business relationships matter, not just shortest path. It's a path vector protocol that announces entire AS paths."
+            },
+            {
+                topic: "BGP",
+                difficulty: "medium",
+                question: "What's the difference between eBGP and iBGP?",
+                answer: "eBGP (External BGP): Between different ASes, used to learn routes from other organizations. iBGP (Internal BGP): Within the same AS, used to distribute external routes to all internal routers. eBGP adds the AS to the path; iBGP does not modify the AS_PATH."
+            },
+            {
+                topic: "BGP",
+                difficulty: "hard",
+                question: "Why does BGP use path vector instead of distance vector? What problem does it solve?",
+                answer: "BGP announces the entire AS path (e.g., [100, 200, 300]) not just distance. This prevents routing loops—if AS 100 receives an announcement with path containing 100, it knows this would create a loop and rejects it. Also allows policy decisions based on which ASes the path goes through (e.g., avoid competitor networks)."
+            },
+            {
+                topic: "BGP",
+                difficulty: "hard",
+                question: "Explain BGP route selection. If a router has multiple routes to the same destination, how does it choose?",
+                answer: "BGP uses a hierarchy: (1) Highest LOCAL_PREF (local policy), (2) Shortest AS_PATH, (3) Lowest ORIGIN type, (4) Lowest MED (if from same neighbor AS), (5) eBGP over iBGP, (6) Lowest IGP cost to NEXT_HOP, (7) Lowest router ID (tiebreaker). LOCAL_PREF wins over everything—policy beats performance!"
+            },
+            {
+                topic: "Router Architecture",
+                difficulty: "easy",
+                question: "What's the difference between the control plane and data plane in a router?",
+                answer: "Control plane: The 'brain' that runs routing protocols and computes routing tables. Operates on seconds-to-minutes timescale. Software-based. Data plane: The 'muscles' that forward packets from input to output ports. Must operate at nanosecond timescale (wire speed). Hardware-based using ASICs."
+            },
+            {
+                topic: "Router Architecture",
+                difficulty: "medium",
+                question: "What are the four main components of a router?",
+                answer: "Input ports: Receive packets, do lookup/forwarding decisions. Switching fabric: Transfers packets from input to output ports. Output ports: Buffer, schedule, and transmit packets. Routing processor: Control plane CPU that runs routing protocols and builds forwarding tables."
+            },
+            {
+                topic: "Router Architecture",
+                difficulty: "hard",
+                question: "Compare the three types of switching fabrics: memory, bus, and crossbar.",
+                answer: "Memory: Slowest, packets copied to RAM via CPU, bottlenecked by memory bandwidth. Bus: Medium speed, shared bus allows only one packet at a time, bus contention limits throughput. Crossbar: Fastest, can forward N packets in parallel (if to different outputs), non-blocking, used in modern routers but most expensive."
+            },
+            {
+                topic: "Router Architecture",
+                difficulty: "hard",
+                question: "What is head-of-line blocking in router input queuing?",
+                answer: "When a packet at the front of an input queue is blocked (waiting for its output port), it prevents packets behind it from moving forward even if their output ports are available. Example: If first packet wants busy output port A, a second packet wanting available output port B still can't move—it's blocked by the first packet."
+            },
+            {
+                topic: "Packet Scheduling",
+                difficulty: "medium",
+                question: "What's the difference between FIFO and Priority Queuing?",
+                answer: "FIFO: Send packets in order they arrive, simple but no priorities. Priority Queuing: Multiple queues by priority level, always serve highest priority first. Problem with priority: low priority packets can starve if high priority traffic is constant."
+            },
+            {
+                topic: "Packet Scheduling",
+                difficulty: "hard",
+                question: "How does Weighted Fair Queuing (WFQ) work?",
+                answer: "WFQ allocates bandwidth proportionally to assigned weights. If Flow A has weight 3, Flow B has weight 2, and Flow C has weight 1 (total weight = 6), then on a 10 Mbps link: Flow A gets 3/6 × 10 = 5 Mbps, Flow B gets 3.33 Mbps, Flow C gets 1.67 Mbps. Ensures fairness and prevents starvation."
+            },
+            {
+                topic: "General Concepts",
+                difficulty: "easy",
+                question: "What's the difference between a hub, switch, and router?",
+                answer: "Hub: Physical layer device, broadcasts all data to all ports, dumb repeater. Switch: Data link layer, learns MAC addresses, forwards only to correct port. Router: Network layer, routes based on IP addresses, connects different networks, makes intelligent forwarding decisions."
+            },
+            {
+                topic: "General Concepts",
+                difficulty: "medium",
+                question: "Why do we need port numbers in addition to IP addresses?",
+                answer: "IP addresses identify computers, but port numbers identify specific applications/services on those computers. Without ports, you could reach the right computer but not know which app should receive the data. For example, a server might run web (port 80), email (port 25), and SSH (port 22) simultaneously."
+            },
+            {
+                topic: "TCP",
+                difficulty: "medium",
+                question: "What is the receive window (rwnd) in TCP and what is it used for?",
+                answer: "The receive window is the amount of free buffer space the receiver has available. The receiver tells the sender this value in every ACK. The sender will not send more than rwnd bytes without receiving acknowledgments. This implements flow control to prevent overwhelming the receiver's buffer."
+            },
+            {
+                topic: "Subnetting",
+                difficulty: "medium",
+                question: "If you're given 200.1.2.0/24 and need to create 4 subnets, what would be the subnet mask for each subnet?",
+                answer: "/24 means we have 8 host bits. To create 4 subnets, we need 2 bits (2^2 = 4). So we borrow 2 bits from the host portion, making it /26 (24 + 2). The subnet mask is 255.255.255.192. Each subnet has 2^6 - 2 = 62 usable hosts."
+            },
+            {
+                topic: "NAT",
+                difficulty: "medium",
+                question: "What's one major problem that NAT creates for the Internet?",
+                answer: "NAT breaks the end-to-end principle of the Internet. Devices behind NAT cannot be directly reached from outside (no incoming connections). This causes problems for: peer-to-peer applications, hosting servers from home, VoIP, online gaming. It also violates layering—NAT must look at and modify transport layer port numbers."
+            },
+            {
+                topic: "QUIC",
+                difficulty: "medium",
+                question: "What is connection migration in QUIC and why is it useful?",
+                answer: "QUIC uses Connection IDs instead of IP/port tuples to identify connections. When your IP changes (e.g., WiFi to cellular), the connection continues using the same Connection ID. With TCP, the connection breaks and must be reestablished, causing video rebuffering, downloads to restart, etc."
+            },
+            {
+                topic: "TCP Congestion",
+                difficulty: "medium",
+                question: "What's the difference between Slow Start and Congestion Avoidance phases?",
+                answer: "Slow Start: Exponential growth—cwnd doubles every RTT (1→2→4→8→16). Used to quickly find network capacity. Congestion Avoidance: Linear growth—cwnd increases by 1 per RTT. Used after reaching slow start threshold to carefully probe for more capacity without overwhelming the network."
+            },
+            {
+                topic: "Routing",
+                difficulty: "easy",
+                question: "What is a default route and when is it used?",
+                answer: "A default route (0.0.0.0/0) matches any destination IP address. It's the 'if nothing else matches, send it here' route. Typically points to your Internet gateway. Has the shortest prefix (0 bits), so it only matches if no more specific route exists."
+            },
+            {
+                topic: "BGP",
+                difficulty: "medium",
+                question: "What's the difference between customer, provider, and peer relationships in BGP?",
+                answer: "Customer-Provider: Customer pays provider for Internet access. Provider announces customer routes to everyone; customer only announces provider routes to its customers. Peer-Peer: Two ISPs exchange traffic for free, but only their customers' routes, not other peers' routes. These business relationships determine routing policies."
+            },
+            {
+                topic: "IPv6",
+                difficulty: "medium",
+                question: "Besides more addresses, what are two improvements IPv6 made over IPv4?",
+                answer: "Simpler header: Fixed 40-byte header (no variable options) for faster processing. No router fragmentation: Only the source can fragment packets, removing this burden from routers. No checksums at IP layer: Reduces redundant work since link and transport layers already check. Built-in security: IPsec is mandatory in IPv6."
+            },
+            {
+                topic: "Reliability",
+                difficulty: "medium",
+                question: "What are the five key mechanisms TCP uses to provide reliable data transfer?",
+                answer: "Checksums: Detect bit errors. Acknowledgments (ACKs): Confirm successful receipt. Sequence numbers: Detect duplicates and enable ordering. Timeouts: Detect and retransmit lost packets. Pipelining: Send multiple packets before waiting for ACKs (using sliding window)."
+            },
+            {
+                topic: "General Concepts",
+                difficulty: "easy",
+                question: "What does RTT stand for and what does it measure?",
+                answer: "RTT is Round Trip Time—the time it takes for a packet to go from sender to receiver and back again. It measures network latency. Important for: timeout calculations in TCP, congestion control window updates, connection establishment delays."
+            },
+            {
+                topic: "DHCP",
+                difficulty: "easy",
+                question: "What information does a DHCP server provide besides an IP address?",
+                answer: "DHCP provides: subnet mask (what network you're on), default gateway/router IP (how to reach the Internet), DNS server addresses (to resolve domain names), and lease time (how long you can use the IP address)."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let showingAnswer = false;
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+
+            container.innerHTML = `
+                <span class="topic-tag">${q.topic}</span>
+                <span class="difficulty ${q.difficulty}">${q.difficulty.toUpperCase()}</span>
+                <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+                <div class="question">${q.question}</div>
+                <div class="answer" id="answer">
+                    <div class="answer-label">Answer:</div>
+                    <div class="answer-text">${q.answer}</div>
+                </div>
+            `;
+
+            showingAnswer = false;
+            updateProgress();
+        }
+
+        function toggleAnswer() {
+            const answer = document.getElementById('answer');
+            const button = document.querySelector('.btn-show');
+
+            if (showingAnswer) {
+                answer.classList.remove('show');
+                button.textContent = 'Show Answer';
+                showingAnswer = false;
+            } else {
+                answer.classList.add('show');
+                button.textContent = 'Hide Answer';
+                showingAnswer = true;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progress-text').textContent =
+                `Question ${currentQuestion + 1} of ${questions.length}`;
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextQuestion();
+            if (e.key === 'ArrowLeft') previousQuestion();
+            if (e.key === ' ') {
+                e.preventDefault();
+                toggleAnswer();
+            }
+        });
+
+        // Initialize
+        renderQuestion();
+    </script>
+</body>
+</html>
